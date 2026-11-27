@@ -229,6 +229,19 @@ pub fn is_thumbnail_error(message: &str) -> bool {
     m.contains("unsupported url scheme") || m.contains("unable to download thumbnail") || (m.contains("thumbnail") && m.contains("unable"))
 }
 
+/// 保存する形式がサムネイルの埋め込みに対応しているか(yt-dlp が対応: mp3・mkv/mka・ogg/opus/flac・m4a/mp4/m4v/mov)
+fn can_embed_thumbnail(settings: &Settings) -> bool {
+    let format = if settings.mode == "audio" {
+        settings.audio_format.as_str()
+    } else if !settings.recode_video.is_empty() {
+        settings.recode_video.as_str()
+    } else {
+        settings.container.as_str()
+    };
+    // 空(おまかせ)や「best」の時は分からないので付けておく
+    !matches!(format.to_lowercase().as_str(), "wav" | "aiff" | "alac" | "aac" | "webm" | "avi" | "flv")
+}
+
 /// サムネイルの保存・埋め込みを外す(サムネイルのせいで動画まで保存できない時の再挑戦用)
 pub fn without_thumbnails(args: Vec<String>) -> Vec<String> {
     let mut result = Vec::with_capacity(args.len());
@@ -492,7 +505,8 @@ pub fn build_args(settings: &Settings, url: &str, from_subscription: bool, forma
     }
 
 
-    if settings.embed_thumbnail {
+    // サムネイルを埋め込めない形式(WAV・WebM など)では付けない(付けると保存の最後でエラーになる)
+    if settings.embed_thumbnail && can_embed_thumbnail(settings) {
         push(&["--embed-thumbnail"]);
     }
     if settings.embed_metadata {
@@ -1007,6 +1021,14 @@ mod tests {
         assert!(args.contains(&"--skip-download".to_string()));
         assert!(args.contains(&"--write-thumbnail".to_string()));
         assert!(!args.contains(&"-f".to_string()));
+    }
+
+    #[test]
+    fn thumbnail_is_not_embedded_into_wav() {
+        let wav = Settings { mode: "audio".into(), audio_format: "wav".into(), embed_thumbnail: true, ..Settings::default() };
+        assert!(!build_args(&wav, "u", false, None).contains(&"--embed-thumbnail".to_string()));
+        let mp3 = Settings { mode: "audio".into(), audio_format: "mp3".into(), embed_thumbnail: true, ..Settings::default() };
+        assert!(build_args(&mp3, "u", false, None).contains(&"--embed-thumbnail".to_string()));
     }
 
     #[test]
