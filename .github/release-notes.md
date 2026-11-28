@@ -12,3 +12,7 @@ Download just the one file for your OS. Installation steps are in the [README](h
 
 下の一覧にある `.sig`・`.app.tar.gz`・`latest.json` は自動アップデート用です。ダウンロードする必要はありません。
 The `.sig`, `.app.tar.gz` and `latest.json` files below are used by the auto-updater. You don't need to download them.
+
+## このバージョンの変更点 / What's new
+
+- WAV など、サムネイルを埋め込めない形式で保存するとエラーになる不具合を修正 / Fixed an error when saving to formats that can't hold a thumbnail (WAV, etc.)
