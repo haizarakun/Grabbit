@@ -1537,6 +1537,34 @@ async fn install_with_progress(app: &AppHandle, channel: &str) -> bool {
     true
 }
 
+/// 保存が終わった後に残った途中のファイルを片付ける。
+/// 例: 「題名.f303.webm」「題名.f140.m4a」(1つにまとめる前の映像と音声)や、埋め込みに使った「題名.webp」
+fn remove_leftovers(final_file: &str, partials: &[String], keep_thumbnail_file: bool) {
+    let final_path = std::path::Path::new(final_file);
+    let is_format_piece = |path: &std::path::Path| {
+        // 「.f数字」で終わる名前(yt-dlp が形式ごとに分けて落としたもの)
+        path.file_stem()
+            .and_then(|stem| std::path::Path::new(stem).extension())
+            .and_then(|ext| ext.to_str())
+            .is_some_and(|ext| ext.len() > 1 && ext.starts_with('f') && ext[1..].chars().all(|c| c.is_ascii_digit()))
+    };
+    for piece in partials.iter().map(std::path::Path::new) {
+        if piece != final_path && is_format_piece(piece) {
+            for leftover in [piece.to_path_buf(), piece.with_extension(format!("{}.part", piece.extension().and_then(|e| e.to_str()).unwrap_or("")))] {
+                let _ = std::fs::remove_file(leftover);
+            }
+        }
+    }
+    if !keep_thumbnail_file {
+        for ext in ["webp", "jpg", "jpeg", "png"] {
+            let image = final_path.with_extension(ext);
+            if image != final_path {
+                let _ = std::fs::remove_file(image);
+            }
+        }
+    }
+}
+
 /// 部品の一覧(入っているか・大きさ・取得元)
 #[tauri::command]
 fn list_tools(state: State<Shared>) -> Vec<tools::ToolInfo> {
@@ -2049,6 +2077,8 @@ fn finish(
 ) {
     let paused = state.pausing.lock().unwrap().remove(&id);
     let max_auto_retries = state.settings.lock().unwrap().auto_retry_count;
+    // サムネイルを別ファイルで残す設定でなければ、埋め込み用に落とした画像は後で片付ける
+    let keep_thumbnail_file = { let s = state.settings.lock().unwrap(); s.write_thumbnail_file || !s.embed_thumbnail };
     update_job(app, state, id, |j| {
         j.speed.clear();
         j.eta.clear();
@@ -2065,6 +2095,10 @@ fn finish(
                 } else if cookie_problem {
                     j.message = "@done_without_cookies".into();
                 }
+                if !j.file_path.is_empty() {
+                    remove_leftovers(&j.file_path, &j.partials, keep_thumbnail_file);
+                }
+                j.partials.clear();
             }
             // 回線のエラーなら、時間をおいて自動でやり直す(待っている間は「予定」に戻す)
             Outcome::Failed(reason) if (download::is_network_error(reason) || reason.starts_with("@broken_file")) && j.auto_retries < max_auto_retries => {
@@ -2630,4 +2664,22 @@ fn main() {
                 login::lock_at_exit();
             }
         });
+}
+
+#[cfg(test)]
+mod leftover_tests {
+    #[test]
+    fn format_pieces_and_thumbnail_are_removed() {
+        let dir = std::env::temp_dir().join(format!("grabbit-leftover-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = |name: &str| dir.join(name).to_string_lossy().to_string();
+        for name in ["曲.f303.webm", "曲.f140.m4a", "曲.mp4", "曲.webp", "別の曲.webp"] {
+            std::fs::write(dir.join(name), b"x").unwrap();
+        }
+        super::remove_leftovers(&path("曲.mp4"), &[path("曲.f303.webm"), path("曲.f140.m4a"), path("曲.mp4")], false);
+        let mut left: Vec<String> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name().to_string_lossy().into()).collect();
+        left.sort();
+        assert_eq!(left, ["別の曲.webp", "曲.mp4"]);
+        std::fs::remove_dir_all(dir).unwrap();
+    }
 }
