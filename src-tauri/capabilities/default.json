@@ -6,7 +6,6 @@
   ],
   "permissions": [
     "core:default",
-    "notification:default",
-    "dialog:default"
+    "notification:default"
   ]
 }

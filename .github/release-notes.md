@@ -15,4 +15,7 @@ The `.sig`, `.app.tar.gz` and `latest.json` files below are used by the auto-upd
 
 ## このバージョンの変更点 / What's new
 
-- WAV など、サムネイルを埋め込めない形式で保存するとエラーになる不具合を修正 / Fixed an error when saving to formats that can't hold a thumbnail (WAV, etc.)
+- 映像と音声を「1つにまとめる・別々に保存・両方」から選べるように / Choose to merge video and audio, keep them separate, or both
+- 保存後に残っていた途中のファイル(.f303.webm など)と埋め込み用の画像を自動で片付けるように / Leftover pieces (.f303.webm etc.) and embedding thumbnails are now cleaned up
+- 画面の安全設定(CSP)を強化し、使っていない権限を外しました / Stricter content security policy and fewer permissions
+- 使っている部品を最新に更新 / Updated dependencies

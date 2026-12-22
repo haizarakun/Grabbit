@@ -1548,8 +1548,10 @@ fn remove_leftovers(final_file: &str, partials: &[String], keep_thumbnail_file: 
             .and_then(|ext| ext.to_str())
             .is_some_and(|ext| ext.len() > 1 && ext.starts_with('f') && ext[1..].chars().all(|c| c.is_ascii_digit()))
     };
+    // 完成したファイルと同じフォルダの中のものだけを消す(それ以外の場所には決して触らない)
+    let same_folder = |path: &std::path::Path| path.parent().is_some() && path.parent() == final_path.parent();
     for piece in partials.iter().map(std::path::Path::new) {
-        if piece != final_path && is_format_piece(piece) {
+        if piece != final_path && same_folder(piece) && is_format_piece(piece) {
             for leftover in [piece.to_path_buf(), piece.with_extension(format!("{}.part", piece.extension().and_then(|e| e.to_str()).unwrap_or("")))] {
                 let _ = std::fs::remove_file(leftover);
             }
