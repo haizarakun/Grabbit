@@ -3609,3 +3609,12 @@ I18N.extend("fr", {"自動アップデート": "Mise à jour auto", "Grabbit 本
 I18N.extend("de", {"自動アップデート": "Automatisch aktualisieren", "Grabbit 本体": "Grabbit-App", "本体アップデート": "App aktualisieren"});
 I18N.extend("pt", {"自動アップデート": "Atualização automática", "Grabbit 本体": "App Grabbit", "本体アップデート": "Atualizar o app"});
 I18N.extend("ru", {"自動アップデート": "Автообновление", "Grabbit 本体": "Приложение Grabbit", "本体アップデート": "Обновить приложение"});
+I18N.extend("en", {"映像と音声": "Video and audio", "1つにまとめる(ふつう)": "Merge into one (usual)", "別々に保存(映像だけ・音声だけ)": "Save separately (video only, audio only)", "両方(まとめたもの+別々)": "Both (merged + separate)"});
+I18N.extend("zh-CN", {"映像と音声": "视频和音频", "1つにまとめる(ふつう)": "合并为一个(通常)", "別々に保存(映像だけ・音声だけ)": "分开保存(仅视频、仅音频)", "両方(まとめたもの+別々)": "两者都要(合并的+分开的)"});
+I18N.extend("zh-TW", {"映像と音声": "影片與音訊", "1つにまとめる(ふつう)": "合併為一個(一般)", "別々に保存(映像だけ・音声だけ)": "分開儲存(僅影片、僅音訊)", "両方(まとめたもの+別々)": "兩者都要(合併的+分開的)"});
+I18N.extend("ko", {"映像と音声": "영상과 소리", "1つにまとめる(ふつう)": "하나로 합치기(보통)", "別々に保存(映像だけ・音声だけ)": "따로 저장(영상만·소리만)", "両方(まとめたもの+別々)": "둘 다(합친 것+따로)"});
+I18N.extend("es", {"映像と音声": "Vídeo y audio", "1つにまとめる(ふつう)": "Unir en uno (lo normal)", "別々に保存(映像だけ・音声だけ)": "Guardar por separado (solo vídeo, solo audio)", "両方(まとめたもの+別々)": "Ambos (unido + por separado)"});
+I18N.extend("fr", {"映像と音声": "Vidéo et audio", "1つにまとめる(ふつう)": "Fusionner en un seul (normal)", "別々に保存(映像だけ・音声だけ)": "Enregistrer séparément (vidéo seule, audio seul)", "両方(まとめたもの+別々)": "Les deux (fusionné + séparés)"});
+I18N.extend("de", {"映像と音声": "Video und Audio", "1つにまとめる(ふつう)": "Zu einer Datei zusammenfügen (normal)", "別々に保存(映像だけ・音声だけ)": "Getrennt speichern (nur Video, nur Audio)", "両方(まとめたもの+別々)": "Beides (zusammengefügt + getrennt)"});
+I18N.extend("pt", {"映像と音声": "Vídeo e áudio", "1つにまとめる(ふつう)": "Juntar em um (normal)", "別々に保存(映像だけ・音声だけ)": "Salvar separado (só vídeo, só áudio)", "両方(まとめたもの+別々)": "Ambos (junto + separado)"});
+I18N.extend("ru", {"映像と音声": "Видео и звук", "1つにまとめる(ふつう)": "Объединить в один (обычно)", "別々に保存(映像だけ・音声だけ)": "Сохранить отдельно (только видео, только звук)", "両方(まとめたもの+別々)": "Оба варианта (объединённый + отдельно)"});

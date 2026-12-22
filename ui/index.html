@@ -597,6 +597,13 @@
                 <small>吹き替えなど、音声が何か国語かある動画で使います</small>
               </label>
               <label class="check"><input type="checkbox" name="all_audio_tracks"> 音声トラックを全部入れて保存する(MKV になります)</label>
+              <label>映像と音声
+                <select name="stream_join">
+                  <option value="merge">1つにまとめる(ふつう)</option>
+                  <option value="separate">別々に保存(映像だけ・音声だけ)</option>
+                  <option value="both">両方(まとめたもの+別々)</option>
+                </select>
+              </label>
               <label>動画の形式
                 <select name="container"><option value="mp4">MP4(どこでも再生可)</option><option value="mkv">MKV(高品質)</option></select>
               </label>

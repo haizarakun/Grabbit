@@ -2078,7 +2078,10 @@ fn finish(
     let paused = state.pausing.lock().unwrap().remove(&id);
     let max_auto_retries = state.settings.lock().unwrap().auto_retry_count;
     // サムネイルを別ファイルで残す設定でなければ、埋め込み用に落とした画像は後で片付ける
-    let keep_thumbnail_file = { let s = state.settings.lock().unwrap(); s.write_thumbnail_file || !s.embed_thumbnail };
+    let (keep_thumbnail_file, keep_pieces) = {
+        let s = state.settings.lock().unwrap();
+        (s.write_thumbnail_file || !s.embed_thumbnail, s.stream_join != "merge")
+    };
     update_job(app, state, id, |j| {
         j.speed.clear();
         j.eta.clear();
@@ -2095,7 +2098,8 @@ fn finish(
                 } else if cookie_problem {
                     j.message = "@done_without_cookies".into();
                 }
-                if !j.file_path.is_empty() {
+                // 映像と音声を別々に残す設定の時は、その2つを消さない
+                if !j.file_path.is_empty() && !keep_pieces {
                     remove_leftovers(&j.file_path, &j.partials, keep_thumbnail_file);
                 }
                 j.partials.clear();

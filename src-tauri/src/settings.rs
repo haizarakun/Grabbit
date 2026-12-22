@@ -30,6 +30,8 @@ pub struct Settings {
     /// ファイル名・フォルダ分けのテンプレート
     pub filename_template: String,
     pub embed_thumbnail: bool,
+    /// 映像と音声: "merge"(1つにまとめる)/ "separate"(別々に保存)/ "both"(両方)
+    pub stream_join: String,
     pub embed_metadata: bool,
     pub embed_subtitles: bool,
     /// 字幕の言語(カンマ区切り)
@@ -273,6 +275,7 @@ impl Default for Settings {
             container: "mp4".into(),
             filename_template: "%(uploader,channel|Unknown)s/%(title).150B.%(ext)s".into(),
             embed_thumbnail: true,
+            stream_join: "merge".into(),
             embed_metadata: true,
             embed_subtitles: false,
             subtitle_langs: "ja,en".into(),

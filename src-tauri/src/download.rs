@@ -600,11 +600,39 @@ pub fn build_args(settings: &Settings, url: &str, from_subscription: bool, forma
         push(&["--break-on-existing", "--lazy-playlist"]);
     }
 
+    if settings.mode == "video" {
+        args = with_stream_join(args, &settings.stream_join);
+    }
     args.extend(network_args(settings));
     args.extend(split_args(&settings.extra_args));
     args.push("--".into());
     args.push(url.into());
     args
+}
+
+/// 映像と音声の保存のしかた。
+/// "merge"(既定): 1つにまとめる / "separate": 映像だけ・音声だけの2つで保存 / "both": まとめたものと2つの両方
+fn with_stream_join(mut args: Vec<String>, stream_join: &str) -> Vec<String> {
+    match stream_join {
+        "separate" => {
+            if let Some(i) = args.iter().position(|a| a == "-f") {
+                // 「映像+音声/予備…」の最初の組み合わせだけを使い、「+」(まとめる)を「,」(別々に保存)にする
+                let first_choice = args[i + 1].split('/').next().unwrap_or_default().to_string();
+                if first_choice.contains('+') {
+                    args[i + 1] = first_choice.replace('+', ",");
+                }
+            }
+            if let Some(i) = args.iter().position(|a| a == "--merge-output-format") {
+                args.drain(i..=i + 1);
+            }
+            args
+        }
+        "both" => {
+            args.push("-k".into()); // まとめる前の映像と音声も残す
+            args
+        }
+        _ => args,
+    }
 }
 
 /// 記録(ログ)に書く前に、パスワードなどを伏せる。
@@ -1029,6 +1057,16 @@ mod tests {
         assert!(!build_args(&wav, "u", false, None).contains(&"--embed-thumbnail".to_string()));
         let mp3 = Settings { mode: "audio".into(), audio_format: "mp3".into(), embed_thumbnail: true, ..Settings::default() };
         assert!(build_args(&mp3, "u", false, None).contains(&"--embed-thumbnail".to_string()));
+    }
+
+    #[test]
+    fn streams_can_be_saved_separately() {
+        let separate = Settings { mode: "video".into(), preset: "1080".into(), stream_join: "separate".into(), ..Settings::default() };
+        let args = build_args(&separate, "u", false, None);
+        assert!(has_pair(&args, "-f", "bv*[height<=1080],ba"));
+        assert!(!args.contains(&"--merge-output-format".to_string()));
+        let both = Settings { mode: "video".into(), stream_join: "both".into(), ..Settings::default() };
+        assert!(build_args(&both, "u", false, None).contains(&"-k".to_string()));
     }
 
     #[test]
